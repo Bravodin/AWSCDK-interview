@@ -1,0 +1,27 @@
+# Personal / private files
+*.pdf
+
+# .NET
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+coverage*.xml
+coverage*.json
+
+# CDK
+cdk.out/
+cdk.context.json
+
+# Node
+node_modules/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+
+# Secrets
+.env
+*.pem
