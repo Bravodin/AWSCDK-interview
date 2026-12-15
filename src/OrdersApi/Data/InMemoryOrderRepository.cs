@@ -32,4 +32,13 @@ public sealed class InMemoryOrderRepository : IOrderRepository
             return Task.FromResult(false);
         return Task.FromResult(_orders.TryUpdate(order.Id, order, current));
     }
+
+    public Task<int> ClearAsync(CancellationToken ct = default)
+    {
+        var removed = 0;
+        foreach (var id in _orders.Keys)
+            if (_orders.TryRemove(id, out _))
+                removed++;
+        return Task.FromResult(removed);
+    }
 }

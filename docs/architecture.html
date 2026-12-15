@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Orders Lab - Arquitetura</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #ffffff; }
+  svg { display: block; font-family: "Segoe UI", Arial, sans-serif; }
+  .lane-title { font-size: 22px; font-weight: 700; }
+  .t { font-size: 17px; font-weight: 700; fill: #111827; }
+  .d { font-size: 14px; fill: #374151; }
+  .badge { font-size: 14px; font-weight: 700; fill: #fff; }
+  .lbl { font-size: 13px; font-weight: 600; fill: #1f2937; }
+  .lblbg { fill: #fff; opacity: .92; }
+</style>
+</head>
+<body>
+<svg id="c" xmlns="http://www.w3.org/2000/svg" width="1900" height="960" viewBox="0 0 1900 960"></svg>
+<script>
+const svg = document.getElementById('c');
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent = svg) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  parent.appendChild(e);
+  return e;
+}
+function text(x, y, str, cls, extra = {}) {
+  const t = el('text', { x, y, class: cls, ...extra });
+  t.textContent = str;
+  return t;
+}
+
+// ---------- defs: arrowheads ----------
+const defs = el('defs', {});
+for (const [id, color] of [['a', '#374151'], ['ag', '#15803d'], ['ao', '#c2410c'], ['ab', '#4338ca']]) {
+  const m = el('marker', { id, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 9, markerHeight: 9, orient: 'auto-start-reverse' }, defs);
+  el('path', { d: 'M0,0 L10,5 L0,10 z', fill: color }, m);
+}
+
+// ---------- title ----------
+text(30, 48, 'Orders Lab: do código do Dev até a API serverless na AWS', '', { style: 'font-size:30px;font-weight:800;fill:#111827' });
+text(30, 76, 'Fluxo de CI/CD com GitHub Actions + AWS CDK (C#) + Lambda .NET 10. Siga os números ①→⑯.', '', { style: 'font-size:16px;fill:#4b5563' });
+
+// ---------- lanes ----------
+const lanes = [
+  { x: 20,   w: 230, title: '👨‍💻 Ator', fill: '#fffbeb', stroke: '#d97706' },
+  { x: 265,  w: 360, title: '💻 Máquina do Dev', fill: '#eef2ff', stroke: '#4338ca' },
+  { x: 640,  w: 400, title: '🐙 GitHub', fill: '#f3f4f6', stroke: '#111827' },
+  { x: 1055, w: 600, title: '☁️ AWS (us-east-1)', fill: '#fff7ed', stroke: '#c2410c' },
+  { x: 1670, w: 210, title: '🌐 Internet', fill: '#fffbeb', stroke: '#d97706' },
+];
+for (const l of lanes) {
+  el('rect', { x: l.x, y: 95, width: l.w, height: 845, rx: 18, fill: l.fill, stroke: l.stroke, 'stroke-width': 2 });
+  text(l.x + l.w / 2, 130, l.title, 'lane-title', { 'text-anchor': 'middle', fill: l.stroke });
+}
+
+// serverless sub-panel
+el('rect', { x: 1375, y: 155, width: 265, height: 520, rx: 14, fill: '#f0fdf4', stroke: '#15803d', 'stroke-width': 2, 'stroke-dasharray': '7 5' });
+text(1507, 182, '⚡ Aplicação serverless', '', { 'text-anchor': 'middle', style: 'font-size:16px;font-weight:700;fill:#15803d' });
+
+// ---------- blocks ----------
+const circled = ['', '①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩','⑪','⑫','⑬','⑭','⑮','⑯'];
+const B = {};
+function block(id, n, x, y, w, h, title, lines, color, fill = '#ffffff') {
+  el('rect', { x, y, width: w, height: h, rx: 12, fill, stroke: color, 'stroke-width': 2.2 });
+  el('rect', { x, y, width: 8, height: h, rx: 4, fill: color });
+  el('circle', { cx: x + 30, cy: y + 26, r: 15, fill: color });
+  text(x + 30, y + 31, String(n), 'badge', { 'text-anchor': 'middle' });
+  text(x + 54, y + 32, title, 't');
+  lines.forEach((ln, i) => text(x + 20, y + 58 + i * 19, ln, 'd'));
+  B[id] = { x, y, w, h, cx: x + w / 2, cy: y + h / 2, r: x + w, b: y + h };
+}
+
+// Ator
+block('dev', 1, 35, 300, 200, 150, 'Dev', ['Escreve a API, os testes', 'e a infraestrutura,', 'tudo em C#.', 'Abre o PR e revisa.'], '#d97706', '#fef3c7');
+
+// Máquina
+const LX = 285, LW = 320, BH = 118;
+block('api', 2, LX, 160, LW, BH, 'src/OrdersApi', ['API ASP.NET Core (.NET 10):', 'endpoints, validação e', 'regras de negócio.'], '#4338ca');
+block('tests', 3, LX, 315, LW, BH, 'tests/ (xUnit)', ['Testes unitários + HTTP.', 'O build QUEBRA se a', 'cobertura ficar < 80%.'], '#4338ca');
+block('cdk', 4, LX, 470, LW, BH, 'infra/ (AWS CDK em C#)', ['Infra como código: Lambda,', 'API Gateway, IAM, logs.', 'Vira template CloudFormation.'], '#4338ca');
+block('local', 5, LX, 625, LW, BH, 'dotnet test + cdk synth', ['Valida tudo localmente', 'antes de subir', '(feedback rápido).'], '#4338ca');
+
+// GitHub
+const GX = 660, GW = 360, GH = 112;
+block('branch', 6, GX, 160, GW, GH, 'git push → branch feature/x', ['O código sai da máquina e', 'fica isolado numa branch.'], '#111827');
+block('pr', 7, GX, 305, GW, GH, 'Pull Request → main', ['Revisão de código pelo time', '+ checks automáticos.'], '#111827');
+block('ci', 8, GX, 450, GW, 128, 'Actions: job build-test', ['restore → build → testes →', 'gate 80% → publish → synth.', 'Roda em todo PR, SEM AWS.'], '#111827');
+block('merge', 9, GX, 611, GW, 100, 'Merge na main', ['Checks verdes ✅ + aprovação', '→ vira a versão oficial.'], '#111827');
+block('cd', 10, GX, 745, GW, 150, 'Actions: job deploy', ['Disparado pelo push na main.', 'environment: production', '(pode exigir aprovação).', 'cdk deploy + smoke test.'], '#111827');
+
+// AWS
+const AX = 1075, AW = 258;
+block('oidc', 11, AX, 160, AW, 140, 'IAM: OIDC + Role', ['Troca o token do GitHub por', 'credenciais TEMPORÁRIAS.', 'Sem senha/chave guardada.', 'Só este repo pode usar.'], '#c2410c');
+block('s3', 12, AX, 345, AW, 118, 'S3 (bucket do bootstrap)', ['Guarda o .zip da Lambda.', 'Nome do arquivo = hash', 'do conteúdo.'], '#c2410c');
+block('cfn', 13, AX, 510, AW, 140, 'CloudFormation', ['Stack OrdersLabApi.', 'Cria/atualiza os recursos', 'na ordem certa e faz', 'ROLLBACK se algo falhar.'], '#c2410c');
+block('cw', 16, AX, 745, 560, 118, 'CloudWatch + X-Ray', ['Observabilidade: logs em JSON (14 dias), métricas,', 'alarme de erro e tracing de cada requisição.', 'É aqui que se mede o cold start (Init Duration ~1s).'], '#c2410c');
+
+block('apigw', 14, 1390, 200, 235, 160, 'API Gateway', ['HTTP API: URL pública', 'HTTPS. Throttling de', '10 req/s protege o', 'serviço e a conta.'], '#15803d');
+block('lambda', 15, 1390, 445, 235, 190, 'Lambda', ['dotnet10 · arm64 · 512MB', 'Roda a API SÓ quando', 'chega requisição.', 'Escala sozinha.', 'Parada = custo zero.'], '#15803d');
+
+// Usuário
+block('user', '★', 1685, 210, 180, 140, 'Usuário', ['Cliente, app ou', 'Postman chamando', 'a API via HTTPS.'], '#d97706', '#fef3c7');
+
+// ---------- arrows ----------
+function label(x, y, str, color = '#1f2937') {
+  const w = str.length * 7.4 + 14;
+  el('rect', { x: x - w / 2, y: y - 14, width: w, height: 22, rx: 6, class: 'lblbg', stroke: color, 'stroke-width': 1 });
+  text(x, y + 2, str, 'lbl', { 'text-anchor': 'middle', style: `fill:${color}` });
+}
+function arrow(d, marker = 'a', color = '#374151', dash = null, width = 2.5) {
+  const a = { d, fill: 'none', stroke: color, 'stroke-width': width, 'marker-end': `url(#${marker})` };
+  if (dash) a['stroke-dasharray'] = dash;
+  el('path', a);
+}
+
+// Dev -> local blocks
+arrow(`M ${B.dev.r} ${B.dev.y + 30} C 255 ${B.dev.y + 30}, 255 ${B.api.cy}, ${LX} ${B.api.cy}`, 'ab', '#4338ca');
+arrow(`M ${B.dev.r} ${B.dev.cy} C 255 ${B.dev.cy}, 255 ${B.tests.cy}, ${LX} ${B.tests.cy}`, 'ab', '#4338ca');
+arrow(`M ${B.dev.r} ${B.dev.b - 30} C 255 ${B.dev.b - 30}, 255 ${B.cdk.cy}, ${LX} ${B.cdk.cy}`, 'ab', '#4338ca');
+label(140, 485, 'escreve', '#4338ca');
+
+// local chain
+arrow(`M ${B.api.cx} ${B.api.b} L ${B.tests.cx} ${B.tests.y - 2}`, 'ab', '#4338ca');
+arrow(`M ${B.tests.cx} ${B.tests.b} L ${B.cdk.cx} ${B.cdk.y - 2}`, 'ab', '#4338ca');
+arrow(`M ${B.cdk.cx} ${B.cdk.b} L ${B.local.cx} ${B.local.y - 2}`, 'ab', '#4338ca');
+
+// local -> branch
+arrow(`M ${B.local.r} ${B.local.cy} C 640 ${B.local.cy}, 625 ${B.branch.cy}, ${GX - 2} ${B.branch.cy}`, 'a');
+label(632, 450, 'git push');
+
+// github chain
+arrow(`M ${B.branch.cx} ${B.branch.b} L ${B.pr.cx} ${B.pr.y - 2}`);
+label(B.branch.cx + 70, (B.branch.b + B.pr.y) / 2 + 4, 'abre PR');
+arrow(`M ${B.pr.cx} ${B.pr.b} L ${B.ci.cx} ${B.ci.y - 2}`);
+label(B.pr.cx + 70, (B.pr.b + B.ci.y) / 2 + 4, 'dispara CI');
+arrow(`M ${B.ci.cx} ${B.ci.b} L ${B.merge.cx} ${B.merge.y - 2}`, 'ag', '#15803d');
+label(B.ci.cx + 80, (B.ci.b + B.merge.y) / 2 + 4, '✅ checks verdes', '#15803d');
+arrow(`M ${B.merge.cx} ${B.merge.b} L ${B.cd.cx} ${B.cd.y - 2}`);
+label(B.merge.cx + 85, (B.merge.b + B.cd.y) / 2 + 4, 'push na main dispara');
+
+// cd -> oidc
+arrow(`M ${B.cd.r} ${B.cd.y + 40} C 1048 ${B.cd.y + 40}, 1040 ${B.oidc.cy}, ${AX - 2} ${B.oidc.cy}`, 'ao', '#c2410c');
+label(1047, 560, 'OIDC', '#c2410c');
+
+// aws chain
+arrow(`M ${B.oidc.cx} ${B.oidc.b} L ${B.s3.cx} ${B.s3.y - 2}`, 'ao', '#c2410c');
+label(B.oidc.cx, (B.oidc.b + B.s3.y) / 2 + 4, 'cdk deploy: sobe o .zip', '#c2410c');
+arrow(`M ${B.s3.cx} ${B.s3.b} L ${B.cfn.cx} ${B.cfn.y - 2}`, 'ao', '#c2410c');
+label(B.s3.cx, (B.s3.b + B.cfn.y) / 2 + 4, 'template + código', '#c2410c');
+
+// cfn -> serverless
+arrow(`M ${B.cfn.r} ${B.cfn.cy - 30} C 1365 ${B.cfn.cy - 30}, 1365 ${B.apigw.cy}, 1388 ${B.apigw.cy}`, 'ag', '#15803d');
+arrow(`M ${B.cfn.r} ${B.cfn.cy + 10} C 1370 ${B.cfn.cy + 10}, 1370 ${B.lambda.cy}, 1388 ${B.lambda.cy}`, 'ag', '#15803d');
+label(1362, 420, 'cria', '#15803d');
+
+// apigw -> lambda
+arrow(`M ${B.apigw.cx} ${B.apigw.b} L ${B.lambda.cx} ${B.lambda.y - 2}`, 'ag', '#15803d', null, 3);
+label(B.apigw.cx, (B.apigw.b + B.lambda.y) / 2 + 4, 'invoca (evento JSON)', '#15803d');
+
+// lambda -> cloudwatch
+arrow(`M ${B.lambda.cx} ${B.lambda.b} L ${B.lambda.cx} ${B.cw.y - 2}`, 'ao', '#c2410c', '6 5');
+label(B.lambda.cx, (B.lambda.b + B.cw.y) / 2 + 4, 'logs · métricas · traces', '#c2410c');
+
+// user <-> apigw
+arrow(`M ${B.user.x} ${B.user.cy - 15} L ${B.apigw.r + 2} ${B.user.cy - 15}`, 'a', '#374151', null, 3);
+label(1700, 192, 'GET /orders');
+arrow(`M ${B.apigw.r} ${B.user.cy + 25} L ${B.user.x - 2} ${B.user.cy + 25}`, 'a', '#374151', '6 5', 2);
+label(1700, 378, '200 JSON');
+
+// ---------- footer / legend ----------
+const fy = 905;
+text(1690, 420, 'Swagger:', '', { style: 'font-size:14px;font-weight:700;fill:#92400e' });
+text(1690, 440, '/swagger', '', { style: 'font-size:14px;fill:#92400e' });
+text(1690, 480, 'Postman:', '', { style: 'font-size:14px;font-weight:700;fill:#92400e' });
+text(1690, 500, 'postman/ no repo', '', { style: 'font-size:14px;fill:#92400e' });
+
+text(1690, 560, 'PR = valida', '', { style: 'font-size:14px;font-weight:700;fill:#374151' });
+text(1690, 580, 'main = valida + deploy', '', { style: 'font-size:14px;font-weight:700;fill:#374151' });
+
+text(1075, fy + 2, 'Serverless: sem servidor para gerenciar · escala sozinha · paga só pelo uso', '', { style: 'font-size:14px;font-weight:600;fill:#7c2d12' }); text(1075, fy + 22, 'Deploy sem chaves guardadas: GitHub assume a role via OIDC (credencial de 1h)', '', { style: 'font-size:14px;font-weight:600;fill:#7c2d12' });
+</script>
+</body>
+</html>

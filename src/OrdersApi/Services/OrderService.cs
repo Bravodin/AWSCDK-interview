@@ -52,6 +52,9 @@ public sealed class OrderService(IOrderRepository repository, TimeProvider clock
         return new OrderResult.Ok(cancelled);
     }
 
+    public Task<int> ClearAsync(CancellationToken ct = default) =>
+        repository.ClearAsync(ct);
+
     private static Dictionary<string, string[]> Validate(CreateOrderRequest request)
     {
         var errors = new Dictionary<string, string[]>();

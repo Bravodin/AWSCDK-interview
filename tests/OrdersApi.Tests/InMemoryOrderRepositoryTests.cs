@@ -57,6 +57,18 @@ public class InMemoryOrderRepositoryTests
     }
 
     [Fact]
+    public async Task Clear_removes_all_orders_and_returns_count()
+    {
+        await _sut.AddAsync(NewOrder());
+        await _sut.AddAsync(NewOrder());
+
+        var removed = await _sut.ClearAsync();
+
+        Assert.Equal(2, removed);
+        Assert.Empty(await _sut.ListAsync());
+    }
+
+    [Fact]
     public async Task Get_missing_order_returns_null()
     {
         Assert.Null(await _sut.GetAsync(Guid.NewGuid()));

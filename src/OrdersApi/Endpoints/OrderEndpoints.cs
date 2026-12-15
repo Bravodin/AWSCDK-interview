@@ -33,8 +33,19 @@ public static class OrderEndpoints
             .Produces(StatusCodes.Status404NotFound)
             .ProducesValidationProblem();
 
+        group.MapDelete("/", async (OrderService service, CancellationToken ct) =>
+                TypedResults.Ok(new ClearOrdersResponse(await service.ClearAsync(ct))))
+            .WithName("ClearOrders")
+            .WithSummary("Delete ALL orders (lab/demo helper)")
+            .WithDescription("Removes every order and returns how many were deleted. "
+                + "Note: storage is in-memory per Lambda execution environment, so this clears only "
+                + "the environment that handles the request. In a real service this would be "
+                + "restricted to admins or not exposed at all.");
+
         return app;
     }
+
+    public sealed record ClearOrdersResponse(int Deleted);
 
     internal static async Task<IResult> GetById(Guid id, OrderService service, CancellationToken ct) =>
         await service.GetAsync(id, ct) is { } order

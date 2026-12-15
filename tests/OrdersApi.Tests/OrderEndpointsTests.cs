@@ -80,6 +80,20 @@ public class OrderEndpointsTests(WebApplicationFactory<Program> factory)
     }
 
     [Fact]
+    public async Task Delete_all_orders_empties_the_list()
+    {
+        await _client.PostAsJsonAsync("/orders", new CreateOrderRequest("Ana", 10m));
+
+        var response = await _client.DeleteAsync("/orders");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<Endpoints.OrderEndpoints.ClearOrdersResponse>(Json);
+        Assert.True(body!.Deleted >= 1);
+        var list = await _client.GetFromJsonAsync<List<Order>>("/orders", Json);
+        Assert.Empty(list!);
+    }
+
+    [Fact]
     public async Task Swagger_document_lists_the_orders_endpoints()
     {
         var doc = await _client.GetStringAsync("/swagger/v1/swagger.json");

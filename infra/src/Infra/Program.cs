@@ -14,16 +14,26 @@ if (!Directory.Exists(assetPath))
         "Run first: dotnet publish src/OrdersApi -c Release -r linux-arm64 --self-contained false -o artifacts/lambda");
 }
 
+// Uses the account/region of the current AWS CLI profile (or the CI role).
+var env = new Amazon.CDK.Environment
+{
+    Account = System.Environment.GetEnvironmentVariable("CDK_DEFAULT_ACCOUNT"),
+    Region = System.Environment.GetEnvironmentVariable("CDK_DEFAULT_REGION")
+};
+
 _ = new ApiStack(app, "OrdersLabApi", new ApiStackProps
 {
     LambdaCode = Code.FromAsset(assetPath),
-    // Uses the account/region of the current AWS CLI profile.
-    Env = new Amazon.CDK.Environment
-    {
-        Account = System.Environment.GetEnvironmentVariable("CDK_DEFAULT_ACCOUNT"),
-        Region = System.Environment.GetEnvironmentVariable("CDK_DEFAULT_REGION")
-    },
+    Env = env,
     Description = "Orders Lab: .NET 10 API on Lambda + HTTP API"
+});
+
+// One-time, admin-deployed: lets GitHub Actions assume a deploy role via OIDC.
+_ = new GitHubOidcStack(app, "OrdersLabGitHubOidc", new GitHubOidcStackProps
+{
+    Repository = "Bravodin/AWSCDK-interview",
+    Env = env,
+    Description = "Orders Lab: GitHub Actions OIDC deploy role"
 });
 
 Tags.Of(app).Add("project", "orders-lab");
