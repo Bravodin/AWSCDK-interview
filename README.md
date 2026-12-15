@@ -63,11 +63,11 @@ infra/
 - [x] `cdk synth` working locally (`cdk diff` needs AWS credentials: Phase 3)
 
 ### Phase 3: AWS account + first deploy (Free Tier)
-- [ ] Create the AWS account (Free plan)
-- [ ] **Billing safety first:** AWS Budget with an email alert at $1, root MFA on
-- [ ] IAM Identity Center user (no daily root use) and `aws configure sso`
-- [ ] `cdk bootstrap`, then `cdk deploy`
-- [ ] Call the API and open Swagger UI; check the logs, metrics and traces in CloudWatch
+- [x] Create the AWS account (Free plan)
+- [x] **Billing safety first:** AWS Budget with an email alert at $1, root MFA on
+- [x] IAM Identity Center user (no daily root use) and `aws configure sso`
+- [x] `cdk bootstrap`, then `cdk deploy` (`--profile lab`)
+- [x] Call the API and open Swagger UI; measured cold start from the CloudWatch REPORT line (Init ~1.1s, warm 14–136 ms)
 - [ ] `cdk destroy` when done
 
 ### Phase 4: CI/CD
