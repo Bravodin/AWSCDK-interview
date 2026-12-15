@@ -6,7 +6,10 @@ namespace Infra.Stacks;
 
 public sealed class GitHubOidcStackProps : StackProps
 {
-    /// <summary>"owner/repo" allowed to assume the deploy role.</summary>
+    /// <summary>
+    /// Repository part of the OIDC "sub" claim allowed to assume the deploy role:
+    /// "owner/repo", or "owner@ownerId/repo@repoId" when the repo uses GitHub's immutable subject format.
+    /// </summary>
     public required string Repository { get; init; }
 
     /// <summary>GitHub environment the deploy job runs in (part of the OIDC "sub" claim).</summary>

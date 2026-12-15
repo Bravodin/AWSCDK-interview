@@ -31,7 +31,10 @@ _ = new ApiStack(app, "OrdersLabApi", new ApiStackProps
 // One-time, admin-deployed: lets GitHub Actions assume a deploy role via OIDC.
 _ = new GitHubOidcStack(app, "OrdersLabGitHubOidc", new GitHubOidcStackProps
 {
-    Repository = "Bravodin/AWSCDK-interview",
+    // GitHub "immutable subject" format: owner@ownerId/repo@repoId. A deleted and
+    // re-created repo with the same name gets a new id, so it can't reuse this trust.
+    // Check with: gh api repos/<owner>/<repo>/actions/oidc/customization/sub
+    Repository = "Bravodin@3421781/AWSCDK-interview@1495350521",
     Env = env,
     Description = "Orders Lab: GitHub Actions OIDC deploy role"
 });
